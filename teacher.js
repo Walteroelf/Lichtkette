@@ -31,6 +31,7 @@
     { key: 'pn', label: 'Fehltipps (Staffel)', type: 'int', vals: [['0', 'ohne Strafe'], ['1', 'mit Strafe']] },
     { key: 'nt', label: 'Zeit dieses Geräts (Zeitspiel, Staffel)', type: 'int', vals: [['0', 'zählt'], ['1', 'zählt nicht']] },
     { key: 'w', label: 'Licht wandert weiter nach', type: 'int', vals: [['0', 'nie'], ['10', '10 s'], ['30', '30 s']] },
+    { key: 'fl', label: 'Aufleuchten, wenn dran (nicht bei Lichtempfindlichkeit/Epilepsie)', type: 'int', vals: [['0', 'aus'], ['1', 'einmal'], ['2', 'wiederholt']] },
     { key: 'mt', label: 'Tipps pro Weitergabe (Staffel/Tauziehen; „wie Spiel“ gilt nur für Touch)', type: 'int', vals: [['', 'wie Spiel'], ['1', '1'], ['2', '2'], ['3', '3']] },
     { key: 'tt', label: 'Team (Staffel, wirkt vor dem Start einer Runde)', type: 'str', vals: [['x', 'automatisch'], ['a', 'Blau'], ['b', 'Pink'], ['c', 'Grün'], ['d', 'Gelb']] },
   ];

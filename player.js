@@ -125,10 +125,50 @@
     });
     $('blink').addEventListener('click', hideBlink);
 
+    // ---------- Aufleuchten, wenn dran (an der Tafel pro Gerät eingestellt) ----------
+    // Ein Blitz: erst weiß, dann die Farbe, dann ausblenden. Wiederholt höchstens alle 2 s (weit unter 3 Blitzen pro Sekunde).
+    let flKey = '';
+    let flTimer = null;
+    let flAnim = null;
+    let flLast = 0;
+    function flashOnce(col) {
+      const el = $('turnFlash');
+      if (!el.animate) return;
+      flLast = performance.now();
+      el.style.setProperty('--fc', col);
+      $('turnShape').innerHTML = slot >= 0 ? LK.shapeSvg(slot) : '';
+      el.hidden = false;
+      if (flAnim) flAnim.cancel();
+      flAnim = el.animate([
+        { opacity: 1, backgroundColor: '#ffffff' },
+        { opacity: 1, backgroundColor: '#ffffff', offset: 0.18 },
+        { opacity: 1, backgroundColor: col, offset: 0.45 },
+        { opacity: 1, backgroundColor: col, offset: 0.65 },
+        { opacity: 0, backgroundColor: col },
+      ], { duration: 1200, easing: 'linear' });
+      flAnim.onfinish = () => { el.hidden = true; };
+    }
+    function flashSync(key, col) {
+      const m = cfg().fl || 0;
+      const k = m && key ? `${m}:${key}` : '';
+      if (k === flKey) return;
+      flKey = k;
+      clearTimeout(flTimer);
+      if (!k) { if (flAnim) flAnim.cancel(); $('turnFlash').hidden = true; return; }
+      const run = () => {
+        const wait = 2000 - (performance.now() - flLast);
+        if (wait > 0) { flTimer = setTimeout(run, wait); return; }
+        flashOnce(col);
+        if (m === 2) flTimer = setTimeout(run, 2000);
+      };
+      run();
+    }
+
     // ---------- Startbildschirm: Eingabeart wählen ----------
     function showMode() {
       active = false;
       holding = false;
+      flashSync('', '');
       clearTimeout(resendTimer);
       scrPlay.hidden = true;
       if ($('scr-switch')) $('scr-switch').hidden = true;
@@ -941,6 +981,9 @@
       else if (showStarAuto && !$('star').dataset.placed) placeStar();
       // Wird der Stern jetzt automatisch eingesammelt (Einstellung geändert) und das Licht war schon getippt: weitergeben
       if (!freeStars() && iHold && holding && lightTapped && treasureHere() && starAuto() && light && !light.z && !st.paused) finishPass(light, true);
+
+      // erst aufleuchten, wenn ein Druck auch zählt (nach der kurzen Sperre)
+      flashSync(freeOn ? `f${fsK}` : (iHold && !paused && performance.now() >= lockUntil ? `l${light.s}` : ''), col);
 
       const pa = pickActive();
       $('teamPick').hidden = !pa;

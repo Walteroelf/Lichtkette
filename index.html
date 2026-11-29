@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#06070d">
-<meta name="build" content="20261127-1151">
+<meta name="build" content="20261129-1506">
 <script>
 // Neue Version erkennen: GitHub liefert Dateien bis zu 10 Minuten zwischengespeichert.
 // version.json wird immer frisch geholt. Ist sie neuer als diese Seite, lädt sich die Seite einmal neu.
@@ -33,7 +33,7 @@
 <title>Lichtkette</title>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=20261127-1151">
+<link rel="stylesheet" href="style.css?v=20261129-1506">
 </head>
 <body>
 
@@ -353,6 +353,10 @@
     </div>
     <p class="info">Die Einstellungen gelten nur für dieses Gerät. Markiert ist, was gerade gilt. „Alles zurücksetzen“ stellt die Standardwerte wieder her.</p>
     <div class="stack tight">
+      <label>Aufleuchten, wenn dran (großer Lichtblitz auf diesem Gerät, zum Beispiel für Taster bei Sehbeeinträchtigung. Nicht bei bekannter Lichtempfindlichkeit oder Epilepsie)</label>
+      <div class="seg wide" data-cfg="fl" data-type="int"><button data-v="0">aus</button><button data-v="1">einmal</button><button data-v="2">wiederholt bis zum Druck</button></div>
+    </div>
+    <div class="stack tight">
       <label>Tippfläche</label>
       <div class="seg wide" data-cfg="rnd" data-type="int"><button data-v="0">fest</button><button data-v="1">springender Punkt</button></div>
     </div>
@@ -520,18 +524,20 @@
 </section>
 
 <!-- Aufblinken: die Tafel will wissen, welches Gerät das ist -->
+<div id="turnFlash" hidden aria-hidden="true"><div id="turnShape"></div></div>
+
 <div id="blink" hidden aria-live="polite">
   <div id="blinkShape"></div>
   <p>Dieses Gerät</p>
 </div>
 
-<script src="lib/mqtt.min.js?v=20261127-1151"></script>
-<script src="lib/qrcode.js?v=20261127-1151"></script>
-<script src="shared.js?v=20261127-1151"></script>
-<script src="net.js?v=20261127-1151"></script>
-<script src="board.js?v=20261127-1151"></script>
-<script src="player.js?v=20261127-1151"></script>
-<script src="teacher.js?v=20261127-1151"></script>
-<script src="main.js?v=20261127-1151"></script>
+<script src="lib/mqtt.min.js?v=20261129-1506"></script>
+<script src="lib/qrcode.js?v=20261129-1506"></script>
+<script src="shared.js?v=20261129-1506"></script>
+<script src="net.js?v=20261129-1506"></script>
+<script src="board.js?v=20261129-1506"></script>
+<script src="player.js?v=20261129-1506"></script>
+<script src="teacher.js?v=20261129-1506"></script>
+<script src="main.js?v=20261129-1506"></script>
 </body>
 </html>
