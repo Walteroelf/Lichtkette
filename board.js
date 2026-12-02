@@ -2384,6 +2384,7 @@
       qr.addData(link);
       qr.make();
       $('qrImg').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+      $('qrRoom').textContent = room;
       $('qrLink').textContent = link.replace(/^https?:\/\//, '');
     }
 

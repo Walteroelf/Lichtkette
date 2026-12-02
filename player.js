@@ -820,12 +820,14 @@
     const X_BTIME = [5, 5.2, 5.4, 5.6, 5.8, 9.5, 10, 10.2, 10.4, 10.6, 15, 15.5, 16, 16.5, 21]; // Blick: Sekunden, die als "genau richtig" gelten
     const X_TTIME = [2.6, 2.8, 3, 3.2, 3.4, 4.4, 4.6, 5, 6, 6.4, 7.5, 8, 9, 9.5, 11]; // so viele Sekunden gelten am Taster als "genau richtig"
     const mtNeed = () => { if (st && st.gm === 'extrem') return xTaster() ? X_PRESS[xLevel() - 1] : (xBlick() ? X_PRESS_B[xLevel() - 1] : (xTap() ? X_TAPS[xLevel() - 1] : 1)); if (!st || !LK.isTeamGm(st.gm)) return 1; const n = cfg().mt !== undefined ? cfg().mt : (mode === 'touch' ? st.mt : 1); return n > 1 ? n : 1; };
+    // Augensteuerung: deutlich Abstand zum Rand, damit der Blick nicht neben dem Fenster etwas auslöst
+    const edgePad = () => (mode === 'blick' ? Math.max(70, Math.min(window.innerWidth, window.innerHeight) * 0.13) : 18);
     function placeTarget() {
       const hold = $('hold');
       const w = window.innerWidth;
       const h = window.innerHeight;
       const d = Math.min(Math.max(100, Math.min(Math.min(w, h) * 0.2, 200)) * eSize(), Math.min(w, h) * 0.5);
-      const m = d / 2 + 18;
+      const m = d / 2 + edgePad();
       const top = m;
       const bottom = h * 0.80 - d / 2;
       let x = w / 2;
@@ -1324,7 +1326,7 @@
       const w = window.innerWidth;
       const h = window.innerHeight;
       const d = Math.min(Math.max(90, Math.min(Math.min(w, h) * 0.17, 160)) * eSize(), Math.min(w, h) * 0.4);
-      const m = d / 2 + 18;
+      const m = d / 2 + edgePad();
       const hr = $('hold').getBoundingClientRect();
       const fullScreen = hr.width > w * 0.9 && hr.height > h * 0.9; // Tippen auf den ganzen Bildschirm: kein Hindernis
       const ox = hr.left + hr.width / 2;
