@@ -936,6 +936,7 @@
         tt: c.tt !== undefined ? c.tt : (p.tt || 'x'),
         mt: c.mt !== undefined ? c.mt : '',
         fl: c.fl || 0,
+        sn: c.sn || 0,
       };
     }
 
@@ -989,6 +990,7 @@
       w: (v) => LK.WAIT_OPTIONS.includes(v),
       mt: (v) => v === 1 || v === 2 || v === 3,
       fl: (v) => v === 0 || v === 1 || v === 2,
+      sn: (v) => v === 0 || v === 1,
       tt: (v) => v === 'a' || v === 'b' || v === 'c' || v === 'd' || v === 'x',
     };
 

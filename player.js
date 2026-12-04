@@ -142,6 +142,8 @@
         const g = $('turnGlow');
         const r = hd.getBoundingClientRect();
         const s = Math.max(r.width, r.height);
+        const ss = Math.hypot(window.innerWidth, window.innerHeight) * 0.8; // reicht von jeder Stelle bis in alle Ecken
+        const sb = ss * 0.6;
         g.style.left = `${r.left + r.width / 2}px`;
         g.style.top = `${r.top + r.height / 2}px`;
         g.style.width = `${s}px`;
@@ -149,11 +151,11 @@
         g.hidden = false;
         if (flGlow) flGlow.cancel();
         flGlow = g.animate([
-          { opacity: 1, backgroundColor: 'transparent', boxShadow: `0 0 ${s * 0.45}px ${s * 0.45}px #ffffff` },
-          { opacity: 1, backgroundColor: 'transparent', boxShadow: `0 0 ${s * 0.45}px ${s * 0.45}px #ffffff`, offset: 0.18 },
-          { opacity: 1, backgroundColor: 'transparent', boxShadow: `0 0 ${s * 0.45}px ${s * 0.45}px ${col}`, offset: 0.45 },
-          { opacity: 1, backgroundColor: 'transparent', boxShadow: `0 0 ${s * 0.45}px ${s * 0.45}px ${col}`, offset: 0.65 },
-          { opacity: 0, backgroundColor: 'transparent', boxShadow: `0 0 ${s * 0.45}px ${s * 0.45}px ${col}` },
+          { opacity: 1, backgroundColor: 'transparent', boxShadow: `0 0 ${sb}px ${ss}px #ffffff` },
+          { opacity: 1, backgroundColor: 'transparent', boxShadow: `0 0 ${sb}px ${ss}px #ffffff`, offset: 0.18 },
+          { opacity: 1, backgroundColor: 'transparent', boxShadow: `0 0 ${sb}px ${ss}px ${col}`, offset: 0.45 },
+          { opacity: 1, backgroundColor: 'transparent', boxShadow: `0 0 ${sb}px ${ss}px ${col}`, offset: 0.65 },
+          { opacity: 0, backgroundColor: 'transparent', boxShadow: `0 0 ${sb}px ${ss}px ${col}` },
         ], { duration: 1200, easing: 'linear' });
         flGlow.onfinish = () => { g.hidden = true; };
         return;
@@ -171,7 +173,21 @@
       ], { duration: 1200, easing: 'linear' });
       flAnim.onfinish = () => { el.hidden = true; };
     }
+    // Wiederholter Ton, solange das Gerät dran ist (an der Tafel pro Gerät einstellbar), alle 2 s bis zum Druck
+    let snKey = '';
+    let snTimer = null;
+    function toneSync(key) {
+      const k = (cfg().sn ? 1 : 0) && key ? key : '';
+      if (k === snKey) return;
+      snKey = k;
+      clearInterval(snTimer);
+      if (!k) return;
+      const beep = () => { if (sound && slot >= 0) { try { LK.audio.note(slot, 0.45, 0.7); } catch (e) { /* egal */ } } };
+      beep();
+      snTimer = setInterval(beep, 2000);
+    }
     function flashSync(key, col) {
+      toneSync(key);
       const m = cfg().fl || 0;
       const k = m && key ? `${m}:${key}` : '';
       if (k === flKey) return;

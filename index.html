@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#06070d">
-<meta name="build" content="20261204-1125">
+<meta name="build" content="20261204-1138">
 <script>
 // Neue Version erkennen: GitHub liefert Dateien bis zu 10 Minuten zwischengespeichert.
 // version.json wird immer frisch geholt. Ist sie neuer als diese Seite, lädt sich die Seite einmal neu.
@@ -33,7 +33,7 @@
 <title>Lichtkette</title>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=20261204-1125">
+<link rel="stylesheet" href="style.css?v=20261204-1138">
 </head>
 <body>
 
@@ -357,6 +357,10 @@
       <div class="seg wide" data-cfg="fl" data-type="int"><button data-v="0">aus</button><button data-v="1">einmal</button><button data-v="2">wiederholt bis zum Druck</button></div>
     </div>
     <div class="stack tight">
+      <label>Wiederholter Ton, wenn dran (alle 2 s, bis gedrückt; nur wenn der Ton auf dem Gerät an ist)</label>
+      <div class="seg wide" data-cfg="sn" data-type="int"><button data-v="0">aus</button><button data-v="1">an</button></div>
+    </div>
+    <div class="stack tight">
       <label>Tippfläche</label>
       <div class="seg wide" data-cfg="rnd" data-type="int"><button data-v="0">fest</button><button data-v="1">springender Punkt</button></div>
     </div>
@@ -532,13 +536,13 @@
   <p>Dieses Gerät</p>
 </div>
 
-<script src="lib/mqtt.min.js?v=20261204-1125"></script>
-<script src="lib/qrcode.js?v=20261204-1125"></script>
-<script src="shared.js?v=20261204-1125"></script>
-<script src="net.js?v=20261204-1125"></script>
-<script src="board.js?v=20261204-1125"></script>
-<script src="player.js?v=20261204-1125"></script>
-<script src="teacher.js?v=20261204-1125"></script>
-<script src="main.js?v=20261204-1125"></script>
+<script src="lib/mqtt.min.js?v=20261204-1138"></script>
+<script src="lib/qrcode.js?v=20261204-1138"></script>
+<script src="shared.js?v=20261204-1138"></script>
+<script src="net.js?v=20261204-1138"></script>
+<script src="board.js?v=20261204-1138"></script>
+<script src="player.js?v=20261204-1138"></script>
+<script src="teacher.js?v=20261204-1138"></script>
+<script src="main.js?v=20261204-1138"></script>
 </body>
 </html>
