@@ -394,6 +394,8 @@ dialog {
 /* Aufleuchten, wenn das Gerät dran ist: liegt über allem, nimmt aber keine Berührung weg */
 #turnFlash { position: fixed; inset: 0; z-index: 45; display: flex; align-items: center; justify-content: center; background: var(--fc, #fff); pointer-events: none; opacity: 0; }
 #turnFlash[hidden] { display: none; }
+#turnGlow { position: fixed; z-index: 45; border-radius: 50%; pointer-events: none; opacity: 0; transform: translate(-50%, -50%); }
+#turnGlow[hidden] { display: none; }
 #turnShape { width: 88vmin; height: 88vmin; color: #05060c; }
 #turnShape svg { width: 100%; height: 100%; fill: currentColor; stroke: currentColor; }
 

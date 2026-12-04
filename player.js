@@ -130,11 +130,34 @@
     let flKey = '';
     let flTimer = null;
     let flAnim = null;
+    let flGlow = null;
     let flLast = 0;
     function flashOnce(col) {
       const el = $('turnFlash');
       if (!el.animate) return;
       flLast = performance.now();
+      // Touch mit springendem Symbol: nur um das Symbol herum aufleuchten, nicht auf dem ganzen Bildschirm
+      const hd = $('hold');
+      if (mode === 'touch' && useRandom() && hd.style.left && !hd.hidden) {
+        const g = $('turnGlow');
+        const r = hd.getBoundingClientRect();
+        const s = Math.max(r.width, r.height);
+        g.style.left = `${r.left + r.width / 2}px`;
+        g.style.top = `${r.top + r.height / 2}px`;
+        g.style.width = `${s}px`;
+        g.style.height = `${s}px`;
+        g.hidden = false;
+        if (flGlow) flGlow.cancel();
+        flGlow = g.animate([
+          { opacity: 1, backgroundColor: 'transparent', boxShadow: `0 0 ${s * 0.45}px ${s * 0.45}px #ffffff` },
+          { opacity: 1, backgroundColor: 'transparent', boxShadow: `0 0 ${s * 0.45}px ${s * 0.45}px #ffffff`, offset: 0.18 },
+          { opacity: 1, backgroundColor: 'transparent', boxShadow: `0 0 ${s * 0.45}px ${s * 0.45}px ${col}`, offset: 0.45 },
+          { opacity: 1, backgroundColor: 'transparent', boxShadow: `0 0 ${s * 0.45}px ${s * 0.45}px ${col}`, offset: 0.65 },
+          { opacity: 0, backgroundColor: 'transparent', boxShadow: `0 0 ${s * 0.45}px ${s * 0.45}px ${col}` },
+        ], { duration: 1200, easing: 'linear' });
+        flGlow.onfinish = () => { g.hidden = true; };
+        return;
+      }
       el.style.setProperty('--fc', col);
       $('turnShape').innerHTML = slot >= 0 ? LK.shapeSvg(slot) : '';
       el.hidden = false;
@@ -154,7 +177,7 @@
       if (k === flKey) return;
       flKey = k;
       clearTimeout(flTimer);
-      if (!k) { if (flAnim) flAnim.cancel(); $('turnFlash').hidden = true; return; }
+      if (!k) { if (flAnim) flAnim.cancel(); if (flGlow) flGlow.cancel(); $('turnFlash').hidden = true; $('turnGlow').hidden = true; return; }
       const run = () => {
         const wait = 2000 - (performance.now() - flLast);
         if (wait > 0) { flTimer = setTimeout(run, wait); return; }
