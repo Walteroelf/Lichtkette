@@ -131,11 +131,25 @@
     let flTimer = null;
     let flAnim = null;
     let flGlow = null;
+    let flBack = null;
     let flLast = 0;
     function flashOnce(col) {
       const el = $('turnFlash');
       if (!el.animate) return;
       flLast = performance.now();
+      // Sterne einsammeln mit Touch oder Blick: nur der Hintergrund leuchtet, Stern und Korb bleiben sichtbar und bedienbar
+      if (mode !== 'taster' && !$('star').hidden) {
+        const fill = (c) => `inset 0 0 0 200vmax ${c}`;
+        if (flBack) flBack.cancel();
+        flBack = scrPlay.animate([
+          { boxShadow: fill('rgba(255,255,255,0.75)') },
+          { boxShadow: fill('rgba(255,255,255,0.75)'), offset: 0.18 },
+          { boxShadow: fill(`color-mix(in srgb, ${col} 60%, transparent)`), offset: 0.45 },
+          { boxShadow: fill(`color-mix(in srgb, ${col} 60%, transparent)`), offset: 0.65 },
+          { boxShadow: fill('transparent') },
+        ], { duration: 1200, easing: 'linear' });
+        return;
+      }
       // Touch mit springendem Symbol: nur um das Symbol herum aufleuchten, nicht auf dem ganzen Bildschirm
       const hd = $('hold');
       if (mode === 'touch' && useRandom() && hd.style.left && !hd.hidden) {
@@ -193,7 +207,7 @@
       if (k === flKey) return;
       flKey = k;
       clearTimeout(flTimer);
-      if (!k) { if (flAnim) flAnim.cancel(); if (flGlow) flGlow.cancel(); $('turnFlash').hidden = true; $('turnGlow').hidden = true; return; }
+      if (!k) { if (flBack) flBack.cancel(); if (flAnim) flAnim.cancel(); if (flGlow) flGlow.cancel(); $('turnFlash').hidden = true; $('turnGlow').hidden = true; return; }
       const run = () => {
         const wait = 2000 - (performance.now() - flLast);
         if (wait > 0) { flTimer = setTimeout(run, wait); return; }
