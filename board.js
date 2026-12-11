@@ -20,9 +20,10 @@
   const gnFix = (gm, v) => (v === 0 ? 0 : gm === 'zieh' ? Math.min(20, Math.max(1, v)) : Math.min(100, Math.max(5, Math.round(v / 5) * 5)));
   const NL_OPTIONS = [2, 3];
   const PEN_OPTIONS = [0, 2, 4]; // Strafpause in Sekunden bei einem Fehltipp (0 = aus)
-  const GAMES = ['klassik', 'basal', 'staffel', 'zieh', 'doppel', 'schatz', 'dunkel', 'muster', 'bild', 'geheim', 'extrem', 'regen', 'sduell'];
-  const TITLES = { klassik: 'Lichtkette', basal: 'Basal', staffel: 'Staffel', zieh: 'Tauziehen', dunkel: 'Die Dunkelheit', muster: 'Muster nachspielen', bild: 'Lichtbild', geheim: 'Geheime Reihenfolge', extrem: 'Staffel Hardcore', regen: 'Sternenregen', sduell: 'Sterne gegeneinander', doppel: 'Doppelte Lichter', schatz: 'Schatz-Licht' };
+  const GAMES = ['klassik', 'stufen', 'basal', 'staffel', 'zieh', 'doppel', 'schatz', 'dunkel', 'muster', 'bild', 'geheim', 'extrem', 'regen', 'sduell'];
+  const TITLES = { klassik: 'Lichtkette', stufen: 'Lichtkette mit Stufen', basal: 'Basal', staffel: 'Staffel', zieh: 'Tauziehen', dunkel: 'Die Dunkelheit', muster: 'Muster nachspielen', bild: 'Lichtbild', geheim: 'Geheime Reihenfolge', extrem: 'Staffel Hardcore', regen: 'Sternenregen', sduell: 'Sterne gegeneinander', doppel: 'Doppelte Lichter', schatz: 'Schatz-Licht' };
   const INFO = {
+    stufen: 'Die Lichtkette für alle zusammen, mit Stufen: Wer schnell ist, bekommt beim nächsten Mal eine schwerere Aufgabe, wer länger braucht, eine leichtere.',
     basal: 'Ganz einfach: Das Licht wandert ohne Zeitdruck und ohne Ziel von Gerät zu Gerät. Jede Weitergabe klingt. Große feste Tippfläche.',
     klassik: 'Ein Licht wandert zufällig von Gerät zu Gerät. Wahlweise als Zeitspiel mit Bestzeit.',
     staffel: 'Zwei Teams, jedes mit eigenem Licht. Wer zuerst die Weitergaben schafft, gewinnt.',
@@ -38,6 +39,7 @@
     extrem: 'Staffel mit Spur: Wer das Licht hat, zieht erst einen Punkt eine Spur entlang. Dann leuchtet das Symbol auf und das Licht geht weiter. Die Stufe passt sich jedem Kind an.'
   };
   const GN_LABEL = {
+    stufen: 'Weitergaben pro Runde',
     klassik: 'Weitergaben pro Runde',
     basal: '',
     staffel: 'Weitergaben pro Team',
@@ -460,6 +462,7 @@
       if (st.gn > 0) return st.gn;
       switch (st.gm) {
         case 'klassik': return isTm() ? 10 : Math.max(8, aliveIds().length * 3);
+        case 'stufen': return Math.max(8, aliveIds().length * 3);
         case 'doppel': return 12;
         case 'staffel': return 12;
         case 'extrem': return 8;
@@ -2039,7 +2042,7 @@
 
       if (view.gm === 'muster' && view.mu) drawMuMarks(now);
       if (view.zt && isHost === true) drawTimes();
-      if (view.gm === 'extrem' && isHost === true) drawLevels();
+      if (LK.isLvGm(view.gm) && isHost === true) drawLevels();
       if (view.gm === 'geheim' && view.ge && view.ge.rp && view.ge.rt) drawRoute(view.ge.rt, view.ge.ri === undefined ? -1 : view.ge.ri);
       if (view.gm === 'dunkel') { drawDarkFront(now); if (!fin) drawDarkBars(now); }
 

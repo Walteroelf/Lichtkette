@@ -74,7 +74,7 @@
     const eSize = () => (xTap() ? X_TAPSIZE[xLevel() - 1] : 0) || cfg().sz || (st && st.gm === 'basal' ? 1.4 : (xBlick() && mtNeed() > 1 ? 1.4 : (useRandom() ? 0.75 : 1)));
     // Sperre nach Ankunft des Lichts: bei Basal kurz, sonst je nach Eingabeart
     // Basal und Dunkelheit: kurze Sperre, damit nichts verzögert (die Dunkelheit läuft ja gegen die Zeit)
-    const lockMs = () => (st && st.gm === 'extrem' && mode === 'taster' ? 300 : (st && (st.gm === 'basal' || st.gm === 'dunkel') && mode !== 'blick' ? 250 : MODES[mode].lock));
+    const lockMs = () => (st && LK.isLvGm(st.gm) && mode === 'taster' ? 300 : (st && (st.gm === 'basal' || st.gm === 'dunkel') && mode !== 'blick' ? 250 : MODES[mode].lock));
     // Staffel: Die Schüler wählen ihr Team selbst (wenn die Tafel das eingestellt hat)
     let pickTeam = '';   // 'a' | 'b' | ''
     let seenSk = -1;     // Zähler von "Teams neu würfeln": ändert er sich, ist die eigene Wahl hinfällig
@@ -226,15 +226,15 @@
     // Ein springender Punkt gilt für Tippen und Maus, nicht für den Taster
     // Staffel Hardcore am Touch: Stufe 1 bis 5 sind Tippaufgaben aufs eigene Symbol, ab Stufe 6 wird eine Spur gezogen (Spur-Stufe 1 bis 10)
     const X_TAPLV = 5;
-    const trOn = () => !!(st && st.gm === 'extrem' && mode === 'touch' && xLevel() > X_TAPLV);
-    const xTap = () => !!(st && st.gm === 'extrem' && mode === 'touch' && xLevel() <= X_TAPLV);
+    const trOn = () => !!(st && LK.isLvGm(st.gm) && mode === 'touch' && xLevel() > X_TAPLV);
+    const xTap = () => !!(st && LK.isLvGm(st.gm) && mode === 'touch' && xLevel() <= X_TAPLV);
     const X_TAPSIZE = [2.4, 1.4, 1, 0.65, 0.65]; // Stufe 1 groß in der Mitte, 2 kleiner, 3 wandert, 4 klein, 5 klein und zweimal
     const X_TAPS = [1, 1, 1, 1, 2];
     const X_TAPT = [2, 2.2, 2.6, 3, 4.2]; // Sekunden, die als "genau richtig" gelten
     // Staffel Hardcore am Taster: Die Stufe bestimmt, wie oft man drücken muss (Stufe 1 und 2: einmal, bis Stufe 6: fünfmal)
-    const xTaster = () => !!(st && st.gm === 'extrem' && mode === 'taster');
+    const xTaster = () => !!(st && LK.isLvGm(st.gm) && mode === 'taster');
     // Am Blick (Augensteuerung) ebenso, aber höchstens dreimal, weil jedes Auslösen etwa drei Sekunden Blick braucht. Der Kreis springt nach jedem Auslösen.
-    const xBlick = () => !!(st && st.gm === 'extrem' && mode === 'blick');
+    const xBlick = () => !!(st && LK.isLvGm(st.gm) && mode === 'blick');
     const useRandom = () => xTap() || trOn() || (xBlick() && mtNeed() > 1) || eTarget() === 'rnd' && (mode !== 'taster' || cfg().rnd === 1) && !(st && (st.gm === 'muster' || st.gm === 'geheim')); // dort bleibt das eigene Symbol in der Mitte
     const hintText = () => {
       if (useRandom()) return mode === 'blick' ? 'Klicke auf den leuchtenden Punkt' : 'Tippe auf den leuchtenden Punkt';
@@ -769,7 +769,7 @@
       const T = X_TIME[tr.lvl - 1];
       if (st && st.xa === 1) {
         const ratio = secs / T;
-        if (ratio < 0.65 && tr.resets === 0) { xStreak++; if (xStreak >= 2 && xLevel() < 15) { xLvl = Math.min(15, xLevel() + 1); xStreak = 0; } }
+        if (ratio < 0.65 && tr.resets === 0) { xStreak++; if (xStreak >= xUpAfter() && xLevel() < 15) { xLvl = Math.min(15, xLevel() + 1); xStreak = 0; } }
         else if (ratio > 1.7 || tr.resets >= 3) { xLvl = Math.max(1, xLevel() - 1); xStreak = 0; }
         else xStreak = 0;
       }
@@ -858,7 +858,7 @@
     const X_PRESS_B = [1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4];
     const X_BTIME = [5, 5.2, 5.4, 5.6, 5.8, 9.5, 10, 10.2, 10.4, 10.6, 15, 15.5, 16, 16.5, 21]; // Blick: Sekunden, die als "genau richtig" gelten
     const X_TTIME = [2.6, 2.8, 3, 3.2, 3.4, 4.4, 4.6, 5, 6, 6.4, 7.5, 8, 9, 9.5, 11]; // so viele Sekunden gelten am Taster als "genau richtig"
-    const mtNeed = () => { if (st && st.gm === 'extrem') return xTaster() ? X_PRESS[xLevel() - 1] : (xBlick() ? X_PRESS_B[xLevel() - 1] : (xTap() ? X_TAPS[xLevel() - 1] : 1)); if (!st || !LK.isTeamGm(st.gm)) return 1; const n = cfg().mt !== undefined ? cfg().mt : (mode === 'touch' ? st.mt : 1); return n > 1 ? n : 1; };
+    const mtNeed = () => { if (st && LK.isLvGm(st.gm)) return xTaster() ? X_PRESS[xLevel() - 1] : (xBlick() ? X_PRESS_B[xLevel() - 1] : (xTap() ? X_TAPS[xLevel() - 1] : 1)); if (!st || !LK.isTeamGm(st.gm)) return 1; const n = cfg().mt !== undefined ? cfg().mt : (mode === 'touch' ? st.mt : 1); return n > 1 ? n : 1; };
     // Augensteuerung: deutlich Abstand zum Rand, damit der Blick nicht neben dem Fenster etwas auslöst
     const edgePad = () => (mode === 'blick' ? Math.max(70, Math.min(window.innerWidth, window.innerHeight) * 0.13) : 18);
     function placeTarget() {
@@ -1278,13 +1278,14 @@
       }, sj * 1000);
     }
 
+    const xUpAfter = () => (st && st.gm === 'stufen' ? 1 : 2);
     // Staffel Hardcore am Taster: Die Stufe passt sich an die Geschwindigkeit an (schnell = mehr Drücke, langsam = weniger)
     let xT0 = 0;
     function xTasterAdapt() {
       if (tr || !(xTaster() || xBlick() || xTap()) || !xT0 || !st || st.xa !== 1) return; // Spur-Stufen werden beim Spurende bewertet
       const secs = (performance.now() - xT0) / 1000;
       const ratio = secs / (xBlick() ? X_BTIME : (xTap() ? X_TAPT : X_TTIME))[xLevel() - 1];
-      if (ratio < 0.65) { xStreak++; if (xStreak >= 2 && xLevel() < 15) { xLvl = Math.min(15, xLevel() + 1); xStreak = 0; } }
+      if (ratio < 0.65) { xStreak++; if (xStreak >= xUpAfter() && xLevel() < 15) { xLvl = Math.min(15, xLevel() + 1); xStreak = 0; } }
       else if (ratio > 1.7) { xLvl = Math.max(1, xLevel() - 1); xStreak = 0; }
       else xStreak = 0;
       xT0 = 0;

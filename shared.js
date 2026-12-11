@@ -23,6 +23,8 @@ window.LK = window.LK || {};
   LK.TEAM_NAMES = ['Blau', 'Pink', 'Grün', 'Gelb'];
   LK.TEAM_LETTERS = 'abcd';
   // Spielarten mit zwei Teams (Staffel, Tauziehen)
+  // Spiele mit 15 Stufen, die sich jedem Gerät anpassen
+  LK.isLvGm = (g) => g === 'extrem' || g === 'stufen';
   LK.isTeamGm = (g) => g === 'staffel' || g === 'zieh' || g === 'extrem' || g === 'sduell';
   LK.LIGHT_COLORS = ['#fde68a', '#7dd3fc', '#fbcfe8'];
 
