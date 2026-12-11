@@ -256,14 +256,16 @@
     };
     // Schatz-Licht, "ein Tipp reicht": Hinweis, dass der Stern von selbst mitkommt
     const autoStarMsg = (light) => `${hintText()} · ★${light && light.n > 1 ? ` ×${light.n}` : ''} wird automatisch eingesammelt`;
-    // Schatz-Licht: Was muss gerade noch passieren?
+    // Schatz-Licht und Sternen-Spiele: Was muss gerade noch passieren?
     const starMsg = () => {
       const total = starTotal();
-      const nth = `Stern ${starCount + 1} von ${total}`;
+      const count = total > 1 ? ` (${Math.min(starCount + 1, total)} von ${total})` : '';
       if (!starsDone()) {
-        if (mode === 'taster') return total === 1 ? 'Erst den Stern ★, dann das Licht: zweimal drücken' : `Taster: ${nth} ★`;
-        if (total === 1) return lightTapped ? 'Tippe auch den Stern ★' : `${hintText()} und den Stern ★`;
-        return `${mode === 'blick' ? 'Schau auf' : 'Tippe'} ${nth} ★`;
+        // Sternenregen mit Licht: Der Taster gibt das Licht weiter, die Sterne kommen danach dran
+        if (mode === 'taster' && freeStars() && myLight()) return 'Drücke den Taster: Licht weitergeben';
+        if (mode === 'taster') return `Drücke den Taster für den Stern ★${count}`;
+        const what = dragMode() ? 'Zieh den Stern ★ in den Korb' : (mode === 'blick' ? 'Schau auf den Stern ★' : 'Tippe auf den Stern ★');
+        return `${what}${count}${freeStars() && myLight() ? ' · oder gib das Licht weiter' : ''}`;
       }
       if (mode === 'taster') return 'Jetzt noch einmal für das Licht';
       return mode === 'blick' ? 'Jetzt auf den Kreis schauen' : 'Jetzt das Licht weitergeben';
@@ -1071,7 +1073,7 @@
       else if (iHold && xTaster() && mtNeed() > 1) msg = `Drücke den Taster ${mtNeed()}-mal (${Math.min(mtHit + 1, mtNeed())}. Druck)`;
       else if (iHold && xBlick() && mtNeed() > 1) msg = `Schau ${mtNeed()}-mal auf den Kreis (${Math.min(mtHit + 1, mtNeed())}. Mal)`;
       else if (iHold) msg = starTapNeeded() ? starMsg() : (treasureHere() ? autoStarMsg(light) : ((clockGame && eNoTime()) ? 'Die Uhr steht. Du hast Zeit.' : hintText()));
-      else if (freeStars() && myBatch() && !iHold) msg = `Sammle deine Sterne ★ (${Math.min(starCount + 1, starTotal())} von ${starTotal()})`;
+      else if (freeStars() && myBatch() && !iHold) msg = starMsg();
       else if (freeStars() && !iHold && st.ph === 'play') msg = st.gm === 'sduell' ? 'Gleich kommen neue Sterne' : 'Gleich kommen neue Sterne, achte auf das Licht';
       else if (st.ph === 'ready') msg = 'Gleich geht’s los';
       else if (st.ph === 'count') msg = 'Mach dich bereit';
@@ -1431,6 +1433,31 @@
     // Der gelbe Stern ist ein eigenes Ziel (liegt über dem Licht-Ziel, löst das Licht nicht aus)
     let starDrag = null;
     const starBtn = $('star');
+
+    // Hilfe beim Ziehen: Wer nach 10 s den Stern noch nicht im Korb hat, sieht eine gelbe Spur vom Stern zum Korb
+    const TRAIL_AFTER = 10000;
+    let trailKey = '';
+    let trailSince = 0;
+    function trailSync() {
+      const el = $('starTrail');
+      const on = active && st && dragMode() && !starBtn.hidden && !$('basket').hidden && !starsDone();
+      const l = on ? myLight() : null;
+      const key = on ? `${freeStars() ? fsK : (l ? l.s : '')}:${starCount}` : '';
+      if (key !== trailKey) { trailKey = key; trailSince = performance.now(); }
+      if (!on || performance.now() - trailSince < TRAIL_AFTER) { el.setAttribute('hidden', ''); return; }
+      const base = scrPlay.getBoundingClientRect();
+      const k = $('basket').getBoundingClientRect();
+      // Beim Ziehen bleibt die Spur am Startplatz des Sterns stehen
+      const sx = parseFloat(starDrag ? starDrag.x0 : starBtn.style.left);
+      const sy = parseFloat(starDrag ? starDrag.y0 : starBtn.style.top);
+      const line = el.querySelector('line');
+      line.setAttribute('x1', sx);
+      line.setAttribute('y1', sy);
+      line.setAttribute('x2', k.left - base.left + k.width / 2);
+      line.setAttribute('y2', k.top - base.top + k.height * 0.2);
+      el.removeAttribute('hidden');
+    }
+    setInterval(trailSync, 200);
     starBtn.innerHTML = LK.shapeSvg(6);
     starBtn.addEventListener('pointerdown', (e) => {
       e.stopPropagation();

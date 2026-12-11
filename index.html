@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#06070d">
-<meta name="build" content="20261211-1138">
+<meta name="build" content="20261211-1154">
 <script>
 // Neue Version erkennen: GitHub liefert Dateien bis zu 10 Minuten zwischengespeichert.
 // version.json wird immer frisch geholt. Ist sie neuer als diese Seite, lädt sich die Seite einmal neu.
@@ -33,7 +33,7 @@
 <title>Lichtkette</title>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=20261211-1138">
+<link rel="stylesheet" href="style.css?v=20261211-1154">
 </head>
 <body>
 
@@ -290,6 +290,7 @@
   <canvas id="traceCv" hidden></canvas>
   <button id="hold" aria-label="Licht weitergeben" hidden></button>
   <div id="basket" hidden aria-hidden="true"><svg viewBox="0 0 100 80"><path d="M6 14 L94 14 L80 76 L20 76 Z" fill="#a16a35" stroke="#d4a05a" stroke-width="5" stroke-linejoin="round"/><path d="M12 36 H88 M17 56 H83 M35 14 L38 76 M65 14 L62 76" stroke="rgba(70,40,15,.55)" stroke-width="3" fill="none"/><ellipse cx="50" cy="14" rx="44" ry="9" fill="#2a1f0c" stroke="#d4a05a" stroke-width="5"/></svg></div>
+  <svg id="starTrail" hidden aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0"/></svg>
   <button id="star" aria-label="Stern einsammeln" hidden></button>
   <div id="prog"><i></i></div>
   <span id="conn" class="dot bad"></span>
@@ -538,13 +539,13 @@
   <p>Dieses Gerät</p>
 </div>
 
-<script src="lib/mqtt.min.js?v=20261211-1138"></script>
-<script src="lib/qrcode.js?v=20261211-1138"></script>
-<script src="shared.js?v=20261211-1138"></script>
-<script src="net.js?v=20261211-1138"></script>
-<script src="board.js?v=20261211-1138"></script>
-<script src="player.js?v=20261211-1138"></script>
-<script src="teacher.js?v=20261211-1138"></script>
-<script src="main.js?v=20261211-1138"></script>
+<script src="lib/mqtt.min.js?v=20261211-1154"></script>
+<script src="lib/qrcode.js?v=20261211-1154"></script>
+<script src="shared.js?v=20261211-1154"></script>
+<script src="net.js?v=20261211-1154"></script>
+<script src="board.js?v=20261211-1154"></script>
+<script src="player.js?v=20261211-1154"></script>
+<script src="teacher.js?v=20261211-1154"></script>
+<script src="main.js?v=20261211-1154"></script>
 </body>
 </html>
