@@ -723,6 +723,19 @@
       updateClockRun();
     }
 
+    // Countdown vorlesen (nur die Tafel, und nur wenn der Ton an ist)
+    function say(text) {
+      if (!soundOn || !window.speechSynthesis) return;
+      try {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'de-DE';
+        const v = window.speechSynthesis.getVoices().find((x) => /^de/i.test(x.lang));
+        if (v) u.voice = v;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(u);
+      } catch (e) { /* ohne Sprachausgabe geht es auch */ }
+    }
+
     function startCountdown() {
       if (isHost !== true || st.ph !== 'ready' || !aliveIds().length) return;
       if (LK.isTeamGm(st.gm)) assignAllTeams();
@@ -731,12 +744,16 @@
       st.n = aliveIds().length; // ab jetzt zählt diese Geräteanzahl für die Bestzeit
       st.best = isTm() ? bestFor(st.goal, st.n) : 0;
       publish();
+      say('Drei');
+      setTimeout(() => { if (st.ph === 'count') say('Zwei'); }, 1000);
+      setTimeout(() => { if (st.ph === 'count') say('Eins'); }, 2000);
       clearTimeout(cdTimer);
       cdTimer = setTimeout(() => {
         if (isHost !== true) return;
         st.cd = 0;
         if (!aliveIds().length) { st.ph = 'ready'; publish(); return; }
         st.ph = 'play';
+        say('Los!');
         st.acc = 0;
         since = Date.now();
         beginPlay();
